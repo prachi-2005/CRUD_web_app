@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Full-stack CRUD application with user authentication and item management">
+  <title>Karnavati University — Manage Your Items</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">◆</span>
+      <span class="brand-text">Karnavati University</span>
+    </div>
+    <div class="nav-user" id="navUser" style="display:none;">
+      <span class="user-greeting" id="userGreeting"></span>
+      <button class="btn btn-ghost" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ========== AUTH SECTION ========== -->
+  <section class="auth-section" id="authSection">
+    <div class="auth-container">
+      <div class="auth-header">
+        <h1>Welcome to <span class="highlight">Karnavati University</span></h1>
+        <p>Securely manage your data with ease</p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="loginTab" data-tab="login">Login</button>
+        <button class="tab-btn" id="registerTab" data-tab="register">Register</button>
+        <div class="tab-indicator" id="tabIndicator"></div>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader" style="display:none;"></span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form hidden" id="registerForm">
+        <div class="form-group">
+          <label for="registerName">Full Name</label>
+          <input type="text" id="registerName" placeholder="John Doe" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="registerEmail">Email</label>
+          <input type="email" id="registerEmail" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="registerPassword">Password</label>
+          <input type="password" id="registerPassword" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="registerSubmitBtn">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loader" style="display:none;"></span>
+        </button>
+      </form>
+
+      <div class="auth-message" id="authMessage"></div>
+    </div>
+  </section>
+
+  <!-- ========== DASHBOARD SECTION ========== -->
+  <section class="dashboard-section hidden" id="dashboardSection">
+    <div class="dashboard-container">
+
+      <!-- Stats Bar -->
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card">
+          <span class="stat-number" id="totalItems">0</span>
+          <span class="stat-label">Total Items</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="todayItems">0</span>
+          <span class="stat-label">Added Today</span>
+        </div>
+      </div>
+
+      <!-- Add Item Form -->
+      <div class="card add-item-card">
+        <h2>Add New Item</h2>
+        <form id="addItemForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="itemTitle">Title</label>
+              <input type="text" id="itemTitle" placeholder="Enter item title" required maxlength="100">
+            </div>
+            <div class="form-group">
+              <label for="itemDescription">Description</label>
+              <input type="text" id="itemDescription" placeholder="Enter description (optional)" maxlength="500">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="addItemBtn">
+            <span class="btn-text">+ Add Item</span>
+            <span class="btn-loader" style="display:none;"></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Items List -->
+      <div class="items-section">
+        <div class="items-header">
+          <h2>Your Items</h2>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search items...">
+        </div>
+        <div class="items-list" id="itemsList">
+          <div class="empty-state" id="emptyState">
+            <span class="empty-icon">📦</span>
+            <p>No items yet. Create your first one above!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== EDIT MODAL ========== -->
+  <div class="modal-overlay hidden" id="editModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Edit Item</h2>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <form id="editItemForm">
+        <input type="hidden" id="editItemId">
+        <div class="form-group">
+          <label for="editTitle">Title</label>
+          <input type="text" id="editTitle" required maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="editDescription">Description</label>
+          <textarea id="editDescription" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="modalCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="editSubmitBtn">
+            <span class="btn-text">Save Changes</span>
+            <span class="btn-loader" style="display:none;"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
